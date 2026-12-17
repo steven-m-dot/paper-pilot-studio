@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <link rel="icon" href="data:,">
+  <title>Paper Pilot Studio</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Paper Pilot Studio home">
+      <span class="brand-mark">P</span>
+      <span>paper pilot <span class="brand-light">studio</span></span>
+    </a>
+    <div class="top-actions">
+      <label class="project-label" for="paper-title">Paper title</label>
+      <input id="paper-title" class="title-input" placeholder="Untitled manuscript" maxlength="180">
+      <button id="settings-open" class="button button-light" type="button" aria-haspopup="dialog">AI settings</button>
+      <button id="export" class="button button-primary" type="button">Export .md</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div>
+          <div class="eyebrow">YOUR MANUSCRIPT</div>
+          <h1>Sections</h1>
+        </div>
+        <button id="new-paper" class="icon-button" title="Start a new manuscript" aria-label="Start a new manuscript">+</button>
+      </div>
+      <div class="paper-meta">
+        <label for="topic">Research topic</label>
+        <textarea id="topic" rows="3" placeholder="What are you studying?"></textarea>
+        <label for="question">Research question</label>
+        <textarea id="question" rows="3" placeholder="What question will the paper answer?"></textarea>
+      </div>
+      <nav id="section-nav" class="section-nav" aria-label="Manuscript sections"></nav>
+      <div class="sidebar-footer">
+        <span class="save-indicator"><i></i><span id="save-status">Saved in this browser</span></span>
+        <button id="clear-paper" class="text-button" type="button">Clear manuscript</button>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-head">
+        <div>
+          <div id="section-kicker" class="eyebrow">SECTION 1</div>
+          <h2 id="section-title">Abstract</h2>
+        </div>
+        <div class="editor-actions">
+          <span id="word-count" class="word-count">0 words</span>
+          <button id="generate" class="button button-dark" type="button"><span class="spark">✳</span> Draft with AI</button>
+        </div>
+      </div>
+      <div class="section-hint" id="section-hint"></div>
+      <div id="editor-fields" class="editor-fields"></div>
+      <div class="editor-bottom">
+        <div class="tip"><span>✦</span><span>AI drafts are starting points. Check facts, citations, and methods before submitting.</span></div>
+        <button id="copy-section" class="button button-light" type="button">Copy section</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" class="settings-dialog">
+    <form method="dialog" id="settings-form">
+      <div class="dialog-head">
+        <div><div class="eyebrow">CONNECTED MODEL</div><h2>AI settings</h2></div>
+        <button class="icon-button" value="cancel" aria-label="Close settings">×</button>
+      </div>
+      <p class="muted">Use an API key from a supported provider. It is saved only in this browser and sent to this local app when you generate a section. This app does not contain the live assistant from this chat.</p>
+      <label for="provider">Provider</label>
+      <select id="provider">
+        <option value="openai">OpenAI</option>
+        <option value="openrouter">OpenRouter</option>
+        <option value="groq">Groq</option>
+        <option value="deepseek">DeepSeek</option>
+        <option value="gemini">Google Gemini</option>
+      </select>
+      <label for="model">Model ID</label>
+      <input id="model" placeholder="e.g. gpt-4o-mini" autocomplete="off">
+      <label for="api-key">API key</label>
+      <input id="api-key" type="password" placeholder="Paste your provider key" autocomplete="new-password">
+      <div class="dialog-actions">
+        <button id="forget-key" class="button button-light" type="button">Forget key</button>
+        <button id="settings-save" class="button button-primary" value="ok">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm-dialog">
+    <form method="dialog">
+      <h2 id="confirm-title">Start a new manuscript?</h2>
+      <p id="confirm-copy" class="muted"></p>
+      <div class="dialog-actions">
+        <button class="button button-light" value="cancel">Cancel</button>
+        <button id="confirm-action" class="button button-danger" value="confirm">Continue</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
