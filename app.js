@@ -63,7 +63,6 @@ const projectDefaults = () => ({
   id: crypto.randomUUID(),
   title: "",
   topic: "",
-  question: "",
   activeSection: "abstract",
   sections: Object.fromEntries(SECTION_GROUPS.flatMap((group) => group.sections.map((section) => [section.id, { text: "" }]))),
 });
@@ -153,9 +152,14 @@ function escapeHtml(value) {
 }
 
 function renderProjectFields() {
-  $("#paper-title").value = project.title;
   $("#topic").value = project.topic;
-  $("#question").value = project.question;
+  updateTopicStatus();
+}
+
+function updateTopicStatus() {
+  const hasTopic = Boolean(project.topic.trim());
+  $("#topic-status").textContent = hasTopic ? "Topic ready" : "Add a topic to begin";
+  $("#topic-status").classList.toggle("ready", hasTopic);
 }
 
 function toast(message) {
@@ -174,14 +178,14 @@ function collectManuscript() {
 }
 
 function downloadMarkdown() {
-  const lines = [`# ${project.title.trim() || "Untitled manuscript"}`, ""];
+  const title = project.title.trim() || project.topic.trim() || "Untitled manuscript";
+  const lines = [`# ${title}`, ""];
   if (project.topic.trim()) lines.push(`**Topic:** ${project.topic.trim()}`, "");
-  if (project.question.trim()) lines.push(`**Research question:** ${project.question.trim()}`, "");
   for (const section of collectManuscript()) lines.push(`## ${section.title}`, "", section.text.trim(), "");
   const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `${(project.title || "paper").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "paper"}.md`;
+  link.download = `${(title || "paper").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "paper"}.md`;
   link.click();
   URL.revokeObjectURL(link.href);
 }
@@ -192,9 +196,8 @@ function sectionText(sectionId) {
 
 function generationPrompt(section) {
   return [
-    `MANUSCRIPT TITLE: ${project.title.trim() || "[not set]"}`,
-    `TOPIC: ${project.topic.trim() || "[not set]"}`,
-    `RESEARCH QUESTION: ${project.question.trim() || "[not set]"}`,
+    `MANUSCRIPT TITLE: ${project.title.trim() || project.topic.trim()}`,
+    `TOPIC: ${project.topic.trim()}`,
     "",
     "RESEARCHER-PROVIDED CONTEXT",
     `Background and hypotheses: ${sectionText("background").slice(0, 9000) || "[not provided]"}`,
@@ -215,6 +218,11 @@ function generationPrompt(section) {
 }
 
 async function generateSection() {
+  if (!project.topic.trim()) {
+    $("#topic").focus();
+    toast("Enter a research topic first.");
+    return;
+  }
   if (!settings.key.trim()) {
     $("#settings-dialog").showModal();
     toast("Add an API key in AI settings to generate a draft.");
@@ -311,9 +319,12 @@ function copyCurrentSection() {
   navigator.clipboard.writeText(text).then(() => toast("Section copied.")).catch(() => toast("Clipboard access was denied."));
 }
 
-$("#paper-title").addEventListener("input", (event) => { project.title = event.target.value; saveProject(); });
-$("#topic").addEventListener("input", (event) => { project.topic = event.target.value; saveProject(); });
-$("#question").addEventListener("input", (event) => { project.question = event.target.value; saveProject(); });
+$("#topic").addEventListener("input", (event) => {
+  project.topic = event.target.value;
+  project.title = event.target.value;
+  saveProject();
+  updateTopicStatus();
+});
 $("#generate").addEventListener("click", generateSection);
 $("#settings-open").addEventListener("click", openSettings);
 $("#settings-save").addEventListener("click", saveSettings);
